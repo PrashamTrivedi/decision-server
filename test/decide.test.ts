@@ -9,7 +9,7 @@ const ambiguous = { dangerous: { type: 'noul', noul: 0.5 } }
 const run = (ai: any, fetch: any, r: any, m = meta(), env = {}) => decide(makeEnv({ AI: ai, ...env }), r, m, { fetch })
 
 describe('static route table -> Clef model', () => {
-  const modelFor = { flash: '@cf/cloudflare/clef-flash', clef: '@cf/cloudflare/clef' } as const
+  const modelFor = { flash: '@cf/cloudflare/clef-flash', clef: '@cf/cloudflare/clef-2' } as const
   for (const [decision, target] of Object.entries(ROUTE_TABLE)) {
     it(`${decision}`, async () => {
       const { ai, calls } = fakeAi(() => clefOut(confident, 200))
@@ -21,7 +21,7 @@ describe('static route table -> Clef model', () => {
       expect(calls).toHaveLength(1)
       expect(calls[0].model).toBe(modelFor[tier])
       expect(calls[0].options).toEqual({ gateway: { id: 'default' } })
-      expect(calls[0].input.model).toBe(tier === 'flash' ? 'clef-flash' : 'clef')
+      expect(calls[0].input.model).toBe(tier === 'flash' ? 'clef-flash' : 'clef-2')
       expect(response.usage.input_tokens).toBe(200)
       expect(response.neurons).toBeGreaterThan(0)
       expect(f).not.toHaveBeenCalled()
@@ -33,7 +33,7 @@ describe('either escalation', () => {
   it('ambiguous flash answer escalates to clef', async () => {
     const { ai, calls } = fakeAi((_c, n) => (n === 1 ? clefOut(ambiguous, 100) : clefOut(confident, 100, 'clef')))
     const { response } = await run(ai, jevFetch(), req(), meta({ decision: 'semantic-lint' }))
-    expect(calls.map((c) => c.model)).toEqual(['@cf/cloudflare/clef-flash', '@cf/cloudflare/clef'])
+    expect(calls.map((c) => c.model)).toEqual(['@cf/cloudflare/clef-flash', '@cf/cloudflare/clef-2'])
     expect(response.servedBy).toBe('clef')
     expect(response.routeReason).toBe('static:semantic-lint+escalated')
     expect(response.answers).toEqual(confident)
@@ -71,7 +71,7 @@ describe('unknown decision -> flash router', () => {
   it('router picks clef, then clef answers', async () => {
     const { ai, calls } = fakeAi((c) => (c.input.questions.tier ? clefOut(routerOut('clef'), 150) : clefOut(confident, 100, 'clef')))
     const { response, trace } = await run(ai, jevFetch(), req(), meta({ decision: 'brand-new' }))
-    expect(calls.map((c) => c.model)).toEqual(['@cf/cloudflare/clef-flash', '@cf/cloudflare/clef'])
+    expect(calls.map((c) => c.model)).toEqual(['@cf/cloudflare/clef-flash', '@cf/cloudflare/clef-2'])
     expect(response.servedBy).toBe('clef')
     expect(response.routeReason).toBe('router:clef')
     expect(trace.routerPick).toBe('clef')
@@ -105,7 +105,7 @@ describe('unknown decision -> flash router', () => {
 })
 
 describe('forced models and media', () => {
-  for (const [model, id] of [['flash', '@cf/cloudflare/clef-flash'], ['clef', '@cf/cloudflare/clef'], ['omni', '@cf/cloudflare/clef-omni']] as const) {
+  for (const [model, id] of [['flash', '@cf/cloudflare/clef-flash'], ['clef', '@cf/cloudflare/clef-2'], ['omni', '@cf/cloudflare/clef-omni']] as const) {
     it(`forced ${model}`, async () => {
       const { ai, calls } = fakeAi(() => clefOut(confident))
       const { response } = await run(ai, jevFetch(), req({ model }), meta({ decision: 'read-budget' }))

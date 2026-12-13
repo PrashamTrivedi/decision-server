@@ -30,7 +30,7 @@ describe('route table', () => {
 describe('router order', () => {
   it('forced model wins over everything', () => {
     const { media } = extractMedia({ a: 'data:image/png;base64,AAAA' })
-    for (const [m, tier] of [['flash', 'flash'], ['clef', 'clef'], ['omni', 'omni'], ['jev', 'jev']] as const) {
+    for (const [m, tier] of [['flash', 'flash'], ['clef', 'clef'], ['clef-2', 'clef'], ['omni', 'omni'], ['jev', 'jev']] as const) {
       expect(route({ model: m, decision: 'read-budget', media, skipClef: true })).toMatchObject({ kind: 'tier', tier, reason: `forced:${tier}` })
     }
   })

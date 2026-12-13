@@ -1,6 +1,6 @@
 # decision-server
 
-A Cloudflare Worker that answers [Jev](https://typesafe.ai)-format decision calls (`{model, state, questions}`) on **free Workers AI Clef models first** (`clef-flash`, `clef`, `clef-omni`) and falls back to Jev when the free budget is gone, a model fails, or the question is too important to risk. REST plus a stateless remote MCP server.
+A Cloudflare Worker that answers [Jev](https://typesafe.ai)-format decision calls (`{model, state, questions}`) on **free Workers AI Clef models first** (`clef-flash`, `clef-2`, `clef-omni`) and falls back to Jev when the free budget is gone, a model fails, or the question is too important to risk. REST plus a stateless remote MCP server.
 
 ```
 POST /v1/systemone   Jev-compatible; adds servedBy, routeReason, neurons, ms
@@ -24,7 +24,7 @@ Set up Access once: `OWNER_EMAIL=you@example.com bash scripts/setup-access.sh` c
 
 ## How a call is routed
 
-1. Forced `model` (`flash`/`clef`/`omni`/`jev`) wins.
+1. Forced `model` (`flash`/`clef`/`omni`/`jev`) wins. `clef` runs Clef 2 (`@cf/cloudflare/clef-2`); `clef-2` is an alias.
 2. Embedded image/audio/video in `state` goes to `clef-omni`.
 3. A skip-Clef flag (set by a gateway spend-limit error, code 2041, for 15 min, or a Workers AI free-quota error, 4006, until 00:00 UTC) goes straight to Jev.
 4. `X-Decision` in the static table (`src/routes.ts`) picks flash or clef; "either" types run flash and escalate to clef when answers are ambiguous.

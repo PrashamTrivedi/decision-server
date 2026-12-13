@@ -22,6 +22,7 @@ const FORCED: Record<string, Tier> = {
   flash: 'flash',
   'clef-flash': 'flash',
   clef: 'clef',
+  'clef-2': 'clef',
   omni: 'omni',
   'clef-omni': 'omni',
   jev: 'jev',

@@ -11,7 +11,7 @@ export type ClefTier = 'flash' | 'clef' | 'omni'
 /** Workers AI ids, the `model` selector Clef requires inside the input, and neurons per 1M input tokens (output is free). */
 export const CLEF_MODELS: Record<ClefTier, { id: string; selector: string; neuronsPerMTok: number }> = {
   flash: { id: '@cf/cloudflare/clef-flash', selector: 'clef-flash', neuronsPerMTok: 3455 },
-  clef: { id: '@cf/cloudflare/clef', selector: 'clef', neuronsPerMTok: 21818 },
+  clef: { id: '@cf/cloudflare/clef-2', selector: 'clef-2', neuronsPerMTok: 21818 },
   omni: { id: '@cf/cloudflare/clef-omni', selector: 'clef-omni', neuronsPerMTok: 13636 },
 }
 
