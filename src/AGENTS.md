@@ -13,6 +13,7 @@
 | `visualize.ts`, `visualize/` | `/visualize` shell (HTML/CSS/JS inlined at build via `?raw`) |
 | `install.ts` | public `/install` page and `/install.md` agent prompt |
 | `mcp.ts` | MCP tools `decide`, `budget`, `stats`, `recent_calls` |
+| `skills.ts`, `skills/` | the skill served over MCP (inlined via `?raw`). Write it for an agent that has only the MCP connection: no local paths, scripts or tokens |
 
 ## Invariants
 

@@ -74,6 +74,10 @@ First call to try, with \`decide\`:
 
 Expect \`dangerous.noul\` close to 1.
 
+## Skill
+
+The server also serves a \`decision-server\` skill over the MCP Skills extension: how to write questions, read answers and handle errors. In Claude Code 2.1.353 or later it appears as \`decisions:decision-server\`. Do not copy it to disk. Clients without MCP skills still get the question format from the \`decide\` description.
+
 If you cannot add MCP config yourself, show the user ${base}/install and the commands above, then stop.
 `
 }

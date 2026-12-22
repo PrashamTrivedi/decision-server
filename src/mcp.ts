@@ -7,6 +7,7 @@ import type { Env } from './env'
 import { budgetSnapshot, listCalls, statsSnapshot } from './log'
 import { DEFAULT_DEADLINE_MS, parseMeta, questionsSchema } from './schema'
 import { runDecision, type Waiter } from './service'
+import { skillCatalog } from './skills'
 
 /** Question syntax, same as jev-tools' PREAMBLE. */
 export const PREAMBLE =
@@ -19,8 +20,8 @@ export const PREAMBLE =
 const text = (t: string, isError = false) => ({ content: [{ type: 'text' as const, text: t }], ...(isError ? { isError: true } : {}) })
 const trunc = (s: string | null, n = 200) => (s && s.length > n ? s.slice(0, n) + '…' : s)
 
-export function createDecisionMcpServer(env: Env, waiter: Waiter, deps: Deps = {}): McpServer {
-  const server = new McpServer({ name: 'decision-server-mcp', version: '0.1.0', title: 'Decision Server' })
+export async function createDecisionMcpServer(env: Env, waiter: Waiter, deps: Deps = {}): Promise<McpServer> {
+  const server = new McpServer({ name: 'decision-server-mcp', version: '0.1.0', title: 'Decision Server' }, { extensions: [await skillCatalog()] })
 
   server.registerTool(
     'decide',
