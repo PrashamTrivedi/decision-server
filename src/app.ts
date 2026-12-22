@@ -5,6 +5,7 @@ import type { Deps } from './decide'
 import { DecisionError } from './errors'
 import type { Env } from './env'
 import { budgetSnapshot, getCall, listCalls, parseSince, statsSnapshot, timelineSnapshot } from './log'
+import { installHtml, installPrompt } from './install'
 import { authorizationServerMetadata, authorizeForm, authorizeSubmit, protectedResourceMetadata, register, token } from './oauth'
 import { visualizeHtml } from './visualize'
 import { handleMcp } from './mcp'
@@ -29,7 +30,7 @@ export function waiterFor(c: { executionCtx: { waitUntil(p: Promise<any>): void 
 export function createApp(opts: AppOptions = {}) {
   const app = new Hono<{ Bindings: Env }>()
 
-  // One gate for everything except the OAuth endpoints below (see auth.ts). Browser traffic gets here via Access at the edge.
+  // One gate for everything except the OAuth endpoints and install pages below (see auth.ts). Browser traffic gets here via Access at the edge.
   app.use('*', auth(opts.access))
 
   app.get('/health', (c) => c.json({ ok: true, version: c.env.VERSION ?? 'dev' }))
@@ -39,13 +40,18 @@ export function createApp(opts: AppOptions = {}) {
       description: 'Jev-compatible decisions on free Workers AI Clef models, with Jev fallback.',
       version: c.env.VERSION ?? 'dev',
       source: 'https://github.com/PrashamTrivedi/decision-server',
-      endpoints: ['POST /v1/systemone', 'GET /v1/budget', 'GET /v1/stats', 'GET /v1/calls', 'GET /v1/calls/:id', 'GET /v1/timeline', 'GET /visualize', 'POST /mcp', 'GET /health'],
+      endpoints: ['POST /v1/systemone', 'GET /v1/budget', 'GET /v1/stats', 'GET /v1/calls', 'GET /v1/calls/:id', 'GET /v1/timeline', 'GET /visualize', 'POST /mcp', 'GET /install', 'GET /install.md', 'GET /health'],
       auth: 'Authorization: Bearer <decision key>, or Cloudflare Access login; /mcp also accepts OAuth tokens',
     }),
   )
   // Static shell: holds no data; relies on the Access cookie (same-origin) to call /v1/*.
   app.get('/visualize', (c) =>
     c.html(visualizeHtml, 200, { 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'", 'Referrer-Policy': 'no-referrer' }),
+  )
+  // Public: how to add the MCP server. /install is for people, /install.md is the same prompt for agents.
+  app.get('/install.md', (c) => c.body(installPrompt(new URL(c.req.url).origin), 200, { 'Content-Type': 'text/markdown; charset=utf-8' }))
+  app.get('/install', (c) =>
+    c.html(installHtml(new URL(c.req.url).origin), 200, { 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }),
   )
   app.get('/favicon.ico', (c) => c.body(null, 204))
 

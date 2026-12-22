@@ -24,6 +24,8 @@ export async function isAuthorized(header: string | null | undefined, token: str
 
 /** OAuth + metadata endpoints authenticate themselves (public, or Access-gated in the handler). */
 export const isOauthPath = (p: string) => p.startsWith('/oauth/') || p.startsWith('/.well-known/')
+/** Public install instructions: static text, no data. Exact paths only. */
+const isInstallPath = (p: string) => p === '/install' || p === '/install.md'
 const isMcpPath = (p: string) => p === '/mcp' || p.startsWith('/mcp/')
 
 /**
@@ -33,7 +35,7 @@ const isMcpPath = (p: string) => p === '/mcp' || p.startsWith('/mcp/')
 export function auth(access?: AccessDeps): MiddlewareHandler<{ Bindings: Env }> {
   return async (c, next) => {
     const path = new URL(c.req.url).pathname
-    if (isOauthPath(path)) return next()
+    if (isOauthPath(path) || isInstallPath(path)) return next()
     const header = c.req.header('authorization')
     if (await isAuthorized(header, c.env.DECISIONS_TOKEN)) return next()
     if (await verifyAccess(c.env, c.req.raw, access)) return next()

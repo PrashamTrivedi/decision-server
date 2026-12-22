@@ -11,12 +11,13 @@
 | `providers/` | the only code that calls Workers AI or Jev |
 | `log.ts`, `sync.ts` | D1 call log, stats, 30-day purge cron (also expired OAuth rows) |
 | `visualize.ts`, `visualize/` | `/visualize` shell (HTML/CSS/JS inlined at build via `?raw`) |
+| `install.ts` | public `/install` page and `/install.md` agent prompt |
 | `mcp.ts` | MCP tools `decide`, `budget`, `stats`, `recent_calls` |
 
 ## Invariants
 
 - **Never fabricate answers.** A 200 response carries only Clef or Jev answers that passed `answersComplete()`. A total failure is `DecisionError` 502, or 504 on deadline.
-- **Auth.** One middleware (`auth.ts`) gates EVERY route except `/oauth/*` and `/.well-known/*`. It accepts the constant-time decision key, a verified Cloudflare Access JWT (`access.ts`, WebCrypto RS256 only, fails closed when `ACCESS_AUD` is empty or the placeholder), and, on `/mcp` only, an opaque OAuth access token (`oauth.ts`, hashed in D1). OAuth tokens never work on `/v1/*`. `/oauth/authorize` needs an Access JWT; register/token/metadata are public by design (Access Bypass). `/visualize` is a static shell (`visualize/` + `visualize.ts`) that holds no data, renders payloads with `textContent` only and calls `/v1/*` with the Access cookie. New data routes go under `/v1/*` or `/mcp`.
+- **Auth.** One middleware (`auth.ts`) gates EVERY route except `/oauth/*`, `/.well-known/*` and the exact paths `/install` and `/install.md` (static public text; never put data or secrets there). It accepts the constant-time decision key, a verified Cloudflare Access JWT (`access.ts`, WebCrypto RS256 only, fails closed when `ACCESS_AUD` is empty or the placeholder), and, on `/mcp` only, an opaque OAuth access token (`oauth.ts`, hashed in D1). OAuth tokens never work on `/v1/*`. `/oauth/authorize` needs an Access JWT; register/token/metadata are public by design (Access Bypass). `/visualize` is a static shell (`visualize/` + `visualize.ts`) that holds no data, renders payloads with `textContent` only and calls `/v1/*` with the Access cookie. New data routes go under `/v1/*` or `/mcp`.
 - **Jev gets drop-in requests.** It receives the caller's original body with `model` forced to `jev-latest` and `images`/`audio`/`videos` removed.
 - **Budget has no counter.** Gateway and quota errors are the only signal. No Durable Objects or KV for budgeting.
 - **Shadow** runs only for free-served calls with no media and no `X-Replay`.

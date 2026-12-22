@@ -1,6 +1,7 @@
 import type { Context } from 'hono'
 import { verifyAccess, type AccessDeps } from './access'
 import type { Env } from './env'
+import { esc } from './html'
 
 type C = Context<{ Bindings: Env }>
 
@@ -81,7 +82,6 @@ async function getClient(env: Env, id: unknown): Promise<{ name: string; uris: s
   return r ? { name: r.client_name, uris: JSON.parse(r.redirect_uris) } : null
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!)
 const PAGE_HEADERS = {
   'Cache-Control': 'no-store',
   'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
