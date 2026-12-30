@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Deps } from './decide'
 import { DecisionError } from './errors'
 import type { Env } from './env'
+import { FEEDBACK_TOOL, feedbackConfig, feedbackShape, saveFeedback } from './feedback'
 import { budgetSnapshot, listCalls, statsSnapshot } from './log'
 import { DEFAULT_DEADLINE_MS, parseMeta, questionsSchema } from './schema'
 import { runDecision, type Waiter } from './service'
@@ -20,8 +21,10 @@ export const PREAMBLE =
 const text = (t: string, isError = false) => ({ content: [{ type: 'text' as const, text: t }], ...(isError ? { isError: true } : {}) })
 const trunc = (s: string | null, n = 200) => (s && s.length > n ? s.slice(0, n) + '…' : s)
 
+const VERSION = '0.1.0'
+
 export async function createDecisionMcpServer(env: Env, waiter: Waiter, deps: Deps = {}): Promise<McpServer> {
-  const server = new McpServer({ name: 'decision-server-mcp', version: '0.1.0', title: 'Decision Server' }, { extensions: [await skillCatalog()] })
+  const server = new McpServer({ name: 'decision-server-mcp', version: VERSION, title: 'Decision Server' }, { extensions: [await skillCatalog()] })
 
   server.registerTool(
     'decide',
@@ -124,6 +127,11 @@ export async function createDecisionMcpServer(env: Env, waiter: Waiter, deps: De
       return text(JSON.stringify(rows, null, 2))
     },
   )
+
+  server.registerTool(FEEDBACK_TOOL, { ...feedbackConfig, inputSchema: z.object(feedbackShape) }, async (report) => {
+    const r = await saveFeedback(env.FEEDBACK_DB, { name: 'decision-server', version: VERSION }, report)
+    return text(JSON.stringify(r, null, 2), !r.saved)
+  })
 
   return server
 }

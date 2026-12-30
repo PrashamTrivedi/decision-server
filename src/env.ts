@@ -6,6 +6,8 @@ export interface AiLike {
 export interface Env {
   AI: AiLike
   DB: D1Database
+  /** Agent feedback, shared with other MCP servers. See feedback.ts. */
+  FEEDBACK_DB: D1Database
   /** Secret: inbound bearer token. */
   DECISIONS_TOKEN: string
   /** Secret: outbound Jev key. */
