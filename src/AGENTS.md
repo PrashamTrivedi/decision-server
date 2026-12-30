@@ -12,7 +12,8 @@
 | `log.ts`, `sync.ts` | D1 call log, stats, 30-day purge cron (also expired OAuth rows) |
 | `visualize.ts`, `visualize/` | `/visualize` shell (HTML/CSS/JS inlined at build via `?raw`) |
 | `install.ts` | public `/install` page and `/install.md` agent prompt |
-| `mcp.ts` | MCP tools `decide`, `budget`, `stats`, `recent_calls` |
+| `mcp.ts` | MCP tools `decide`, `budget`, `stats`, `recent_calls`, `submit_feedback` |
+| `feedback.ts` | `submit_feedback` fields, wording and insert into the shared `FEEDBACK_DB`. Its schema lives in the memory-server repo, not in `migrations/` |
 | `skills.ts`, `skills/` | the skill served over MCP (inlined via `?raw`). Write it for an agent that has only the MCP connection: no local paths, scripts or tokens |
 
 ## Invariants

@@ -66,6 +66,7 @@ Add a remote streamable HTTP server with the endpoint as its URL, in the format 
 - \`budget\`: today's free-tier usage.
 - \`stats\`: model mix, fallbacks and latency.
 - \`recent_calls\`: the latest calls, truncated.
+- \`submit_feedback\`: report a problem with this server to its maintainer.
 
 First call to try, with \`decide\`:
 

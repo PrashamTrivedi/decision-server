@@ -1,9 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../src/app'
 import { makeCtx } from './d1fake'
 import { auth, clefOut, fakeAi, jevFetch, makeEnv, noulQ } from './helpers'
 
 const hdrs = { ...auth, Accept: 'application/json, text/event-stream' }
+
+// Copy of the shared table; memory-server owns the real schema.
+const FEEDBACK_TABLE = `CREATE TABLE IF NOT EXISTS feedback_reports (
+  id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  server TEXT NOT NULL, server_version TEXT NOT NULL, tool TEXT, severity TEXT NOT NULL,
+  task TEXT NOT NULL, what_happened TEXT NOT NULL, suggested_fix TEXT, status TEXT NOT NULL DEFAULT 'new')`
 
 async function rpc(app: any, env: any, ctx: any, method: string, params: any = {}, headers: any = hdrs) {
   const res = await app.request('http://decisions.test/mcp', { method: 'POST', headers: { ...headers, Host: 'decisions.test' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, env, ctx)
@@ -24,9 +30,9 @@ describe('/mcp', () => {
     expect((await app.request('/mcp', { method: 'GET' }, env)).status).toBe(401)
   })
 
-  it('lists exactly the 4 tools', async () => {
+  it('lists exactly the 5 tools', async () => {
     const r = await rpc(app, env, makeCtx(), 'tools/list')
-    expect(r.json.result.tools.map((t: any) => t.name).sort()).toEqual(['budget', 'decide', 'recent_calls', 'stats'])
+    expect(r.json.result.tools.map((t: any) => t.name).sort()).toEqual(['budget', 'decide', 'recent_calls', 'stats', 'submit_feedback'])
   })
 
   it('decide returns answers, servedBy, routeReason; others work', async () => {
@@ -61,5 +67,21 @@ describe('/mcp', () => {
     const rc = await rpc(app, env, ctx, 'tools/call', { name: 'recent_calls', arguments: { decision: 'shell-safety' } })
     const rows = JSON.parse(rc.json.result.content[0].text)
     expect(Math.max(...rows.map((r: any) => r.state.length))).toBeLessThanOrEqual(201)
+  })
+
+  it('submit_feedback stores a report, and hides storage errors', async () => {
+    const report = { tool: 'decide', severity: 'low', task: 'Classify a file', what_happened: 'The error did not name the bad question' }
+    const call = () => rpc(app, env, makeCtx(), 'tools/call', { name: 'submit_feedback', arguments: report })
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const failed = await call()
+    expect(failed.json.result.isError).toBe(true)
+    expect(failed.json.result.content[0].text).not.toContain('no such table')
+    errors.mockRestore()
+
+    await env.FEEDBACK_DB.prepare(FEEDBACK_TABLE).run()
+    const ok = await call()
+    const { id } = JSON.parse(ok.json.result.content[0].text)
+    const row = await env.FEEDBACK_DB.prepare('SELECT * FROM feedback_reports').first()
+    expect(row).toMatchObject({ ...report, id, server: 'decision-server', server_version: '0.1.0', suggested_fix: null, status: 'new' })
   })
 })

@@ -7,7 +7,7 @@ POST /v1/systemone   Jev-compatible; adds servedBy, routeReason, neurons, ms
 GET  /v1/budget      today's usage, spend-limit/quota errors, skip-Clef flag
 GET  /v1/stats       mix, fallbacks, p50/p90 per tier, free %, shadow disagreement
 GET  /v1/calls       call log with full payloads
-POST /mcp            tools: decide, budget, stats, recent_calls; skill: decision-server
+POST /mcp            tools: decide, budget, stats, recent_calls, submit_feedback; skill: decision-server
 GET  /install        public: how to add the MCP server (/install.md is the agent prompt)
 GET  /health         needs auth (see below)
 GET  /visualize      dashboard (Access login)
